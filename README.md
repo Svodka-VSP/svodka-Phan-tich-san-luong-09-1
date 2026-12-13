@@ -39,11 +39,12 @@ python -m http.server 8000
 ```
 rồi mở http://localhost:8000
 
-## Số liệu các năm trước 2026 (01.04.2020 – 31.12.2025)
+## Số liệu các năm trước 2026 (23.10.2014 – 31.12.2025)
 
 Lấy từ svodka.vsp theo từng tháng: 15.1 → 1.2 Откачка на УБН (RP-1, RP-2, RP-3, ЦТП-2, ЦТК-3) và 4.1 Поступление за 24 часа (mọi tàu).
-Mục 4.1 chỉ có số từ tháng 4/2020.
+Mục 4.1 chỉ có số từ 23.10.2014.
 `python scripts/build_history.py svodka_raw.json history_input.json` dựng các dòng INPUT:
 tàu nhận dầu Rồng / Bạch Hổ (ChiLinh, VSP-01, VSP-02) xác định theo từng ngày từ hướng bơm 15.1;
 ngày một tàu nhận cả hai mỏ, hoặc svodka để trống số bơm tuyến chính 09-1, thì Q@УБН để trống.
 Q@УБН của 09-3/12, 09-3, KNT, CNV là ước tính theo hệ số trong `scripts/add_days.py`.
+Số nhập sai rõ ràng trên svodka (> 3 lần trung vị ±15 ngày của cùng cột) bị bỏ, cân bằng phía đó để trống.

@@ -124,6 +124,28 @@ def build(raw):
         row['T'] = round((z(row['O']) + z(row['P'])) * K_KNT)
         row['U'] = round(z(row['Q']) * R_CNV)
         out.append(row)
+    # Lọc số nhập sai trên svodka: giá trị > 3 lần trung vị ±15 ngày của chính cột đó (và > 1000)
+    import statistics
+    side = {k: 'I' for k in 'BCDEF'}; side.update({k: 'V' for k in 'OPQRS'})
+    outliers = []
+    for k in list(side) + list('JKLMWXYZ'):
+        vals = [r.get(k) or 0 for r in out]
+        for i, r in enumerate(out):
+            v = r.get(k) or 0
+            if v <= 1000:
+                continue
+            win = [x for x in vals[max(0, i - 15):i] + vals[i + 1:i + 16] if x > 0]
+            if len(win) >= 5 and v > 3 * statistics.median(win):
+                outliers.append((r['d'], k, v))
+                r[k] = None
+                if k in side:
+                    r[side[k]] = None
+                    if k == 'B': r['G'] = 0
+                    if k == 'C': r['H'] = 0
+                    if k in 'OP': r['T'] = round(((r.get('O') or 0) + (r.get('P') or 0)) * K_KNT)
+                    if k == 'Q': r['U'] = 0
+    stats['outlier'] = len(outliers)
+    stats['outliers'] = outliers
     return out, stats, sorted(unknown)
 
 
