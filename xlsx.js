@@ -169,19 +169,19 @@
     ip.set(2, 0, 'Chữ xanh = số nhập tay. Ô trống = không bơm (tính như 0). Chỉ gồm các ngày khớp bộ lọc năm/tháng/ngày khi xuất.', S.note);
     ip.set(3, 0, 'THAM SỐ CỐ ĐỊNH – thể tích đường ống (dùng tính thời gian trễ T)', S.bold);
     VONG.forEach(([a, v, s], i) => { ip.set(4 + i, 0, a); ip.set(4 + i, 3, v, S.bblue); ip.set(4 + i, 4, 'm³'); ip.set(4 + i, 5, 'Nguồn: ' + s, S.note); ip.merge(4 + i, 0, 4 + i, 2); });
-    ip.set(9, 0, 'Ngày', S.head); ip.set(10, 0, 'Дата', S.sub); ip.set(11, 0, null, S.sub); ip.set(12, 0, 'Nguồn →', S.sub);
+    ip.set(9, 0, 'Ngày', S.head); ip.set(10, 0, 'Дата', S.sub); ip.set(11, 0, null, S.sub);
     let gs = 1;
     INCOLS.forEach((c, i) => {
       const j = i + 1, fill = c[1].startsWith('RỒNG') ? S.dr : S.bh;
       ip.set(9, j, i === 0 || INCOLS[i - 1][1] !== c[1] ? c[1] : null, S.head);
-      ip.set(10, j, c[2], fill); ip.set(11, j, c[3], S.sub); ip.set(12, j, c[4], S.sub);
+      ip.set(10, j, c[2], fill); ip.set(11, j, c[3], S.sub);
       if (i === INCOLS.length - 1 || INCOLS[i + 1][1] !== c[1]) { ip.merge(9, gs, 9, j); gs = j + 1; }
       ip.widths[j] = 13;
     });
-    ip.widths[0] = 12; ip.heights[10] = 42; ip.freeze = [13, 1];
+    ip.widths[0] = 12; ip.heights[10] = 42; ip.freeze = [12, 1];
     (input || []).forEach((r, i) => {
-      ip.set(13 + i, 0, serial(r.d), S.inDate);
-      INCOLS.forEach((c, j) => { const v = r[c[0]]; ip.set(13 + i, j + 1, v === null || v === undefined || v === '' ? null : +v, S.inNum); });
+      ip.set(12 + i, 0, serial(r.d), S.inDate);
+      INCOLS.forEach((c, j) => { const v = r[c[0]]; ip.set(12 + i, j + 1, v === null || v === undefined || v === '' ? null : +v, S.inNum); });
     });
 
     // TÍNH TOÁN
