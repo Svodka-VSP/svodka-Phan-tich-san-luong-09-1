@@ -24,7 +24,9 @@ Quy trình mỗi ngày (chạy trên máy trong mạng VSP):
 
 1. svodka.vsp → **15.1 Суточный рапорт ГТС ПДНГ**, chọn ngày, МСП = RP-1, RP-2, ЦТП-2, ЦТК-3 → mục **1.2 Откачка на УБН**: lấy m3/сут, т/сут, обводненность theo từng hướng bơm.
 2. svodka.vsp → **4.1 Суточный рапорт УБН** → mục 1.2 Поступление нефти в УБН, **за 24 часа** của VSP-02 và ChiLinh.
-3. Ghi vào `data/new_days.json` (định dạng ở đầu `scripts/add_days.py`), chạy `python scripts/add_days.py`.
+3. Trên mỗi trang (sau khi bấm Просмотр) chạy đoạn JS `scripts/svodka_15_1_extract.js` / `scripts/svodka_4_1_extract.js`
+   trong console trình duyệt, lưu kết quả ra 2 file JSON, rồi chạy `python scripts/merge_svodka.py kq_15_1.json kq_4_1.json`
+   (hoặc tự ghi `data/new_days.json` theo định dạng ở đầu `scripts/add_days.py` rồi chạy `python scripts/add_days.py`).
 4. `git add data && git commit -m "Cập nhật dd.mm.yyyy" && git push`.
 
 Lưu ý: Q@УБН của 09-3/12, 09-3, KNT, CNV từ 03.09.2026 là **ước tính** (svodka không tách theo lô);
