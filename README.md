@@ -1,0 +1,38 @@
+# svodka - Phân tích sản lượng 09-1
+
+Trang tĩnh theo dõi 4 hệ số ΔQинерт, ΔQабс, Kimb, ΔQотн và Q@откачка, Q@УБН cho 9 lô/khu vực:
+09-3/12 (Cá Tầm), 09-3 (NRDM), 09-1 Rồng, TỔNG mỏ Rồng, 09-2/09 (KNT), CNV, 09-1 Bạch Hổ, TỔNG mỏ Bạch Hổ, 09-1 TỔNG.
+
+- Lọc theo lô, thông số, năm, tháng, ngày trong tháng; gộp theo ngày/tháng/năm (trung bình ngày hoặc tổng).
+- Biểu đồ cho từng thông số (Q@откачка và Q@УБН chung một biểu đồ), bảng tổng hợp, bảng chi tiết.
+- Nút **Xuất Excel (theo mẫu)**: 4 sheet HƯỚNG DẪN, INPUT, TÍNH TOÁN, TỔNG HỢP theo bộ lọc đang chọn.
+
+## Cấu trúc
+
+| Tệp | Nội dung |
+|---|---|
+| `index.html`, `app.js`, `xlsx.js` | Trang web (không cần build; d3 tải từ cdn.jsdelivr.net) |
+| `data/input.json` | Số liệu đầu vào theo ngày (25 cột như sheet INPUT) |
+| `data/heso.json` | Kết quả tính 4 hệ số theo ngày × lô (sinh tự động) |
+| `scripts/compute.py` | Tính `heso.json` từ `input.json` – công thức giống hệt sheet TÍNH TOÁN |
+| `scripts/add_days.py` | Thêm ngày mới từ số liệu thô svodka.vsp rồi tính lại |
+
+## Cập nhật hằng ngày
+
+Nguồn số liệu là trang nội bộ svodka.vsp, chỉ truy cập được trong mạng VSP, nên GitHub không tự lấy được.
+Quy trình mỗi ngày (chạy trên máy trong mạng VSP):
+
+1. svodka.vsp → **15.1 Суточный рапорт ГТС ПДНГ**, chọn ngày, МСП = RP-1, RP-2, ЦТП-2, ЦТК-3 → mục **1.2 Откачка на УБН**: lấy m3/сут, т/сут, обводненность theo từng hướng bơm.
+2. svodka.vsp → **4.1 Суточный рапорт УБН** → mục 1.2 Поступление нефти в УБН, **за 24 часа** của VSP-02 và ChiLinh.
+3. Ghi vào `data/new_days.json` (định dạng ở đầu `scripts/add_days.py`), chạy `python scripts/add_days.py`.
+4. `git add data && git commit -m "Cập nhật dd.mm.yyyy" && git push`.
+
+Lưu ý: Q@УБН của 09-3/12, 09-3, KNT, CNV từ 03.09.2026 là **ước tính** (svodka không tách theo lô);
+có số chính thức thì thêm khóa `G`, `H`, `T`, `U` để ghi đè.
+
+## Xem trên máy
+
+```
+python -m http.server 8000
+```
+rồi mở http://localhost:8000

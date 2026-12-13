@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>svodka - Phân tích sản lượng 09-1</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root{--color-fg:#1f2328;--color-fg-muted:#59636e;--color-bg:#ffffff;--color-panel:#f6f8fa;--color-border-line:#d0d7de;--color-ok:#1a7f37;--color-warn:#9a6700;--color-bad:#cf222e;
+--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
+--cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:17px;--cds-font-size-title:26px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:18px;--cds-pad-lg:16px;--cds-radius:8px;
+--cds-chart-grid:#e6e9ed;--cds-chart-axis:#c4cbd3;--cds-chart-reference:#8c959f;--cds-text-secondary:#59636e;
+--cds-surface-popover:#ffffff;--cds-border:#d0d7de;--cds-shadow-popover:0 6px 18px rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){:root{--color-fg:#e6edf3;--color-fg-muted:#9198a1;--color-bg:#0d1117;--color-panel:#161b22;--color-border-line:#30363d;--color-bad:#f85149;--color-warn:#d29922;
+--cds-chart-grid:#21262d;--cds-chart-axis:#30363d;--cds-chart-reference:#6e7681;--cds-text-secondary:#9198a1;--cds-surface-popover:#161b22;--cds-border:#30363d}}
+body{margin:0;background:var(--color-bg);color:var(--color-fg)}
+.hs{max-width:1400px;margin:0 auto;padding:20px}
+.dash-skeleton{background:linear-gradient(90deg,var(--color-panel),var(--color-border-line),var(--color-panel));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:var(--cds-radius)}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.hs-foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+</style>
+</head>
+<body>
+<style>
+.hs{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.hs-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0 0 var(--cds-gap-xs)}
+.hs-lead{margin:0;color:var(--color-fg);line-height:1.5}
+.hs-sub{margin:var(--cds-gap-xs) 0 0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.hs-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.hs-card h2,.hs-card h3{margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.hs-card h3{font-size:var(--cds-font-size-body)}
+.hs-unit{color:var(--color-fg-muted);font-weight:400}
+.hs-filters{display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.hs-frow{display:grid;grid-template-columns:7.5em 1fr;gap:var(--cds-gap-sm);align-items:start}
+.hs-flabel{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);padding-top:4px;font-weight:var(--cds-font-weight-medium)}
+.hs-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hs-chips-inline{display:contents}
+.hs-chip{font:inherit;font-size:var(--cds-font-size-caption);border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);border-radius:999px;padding:3px 10px;cursor:pointer;line-height:1.4;font-variant-numeric:tabular-nums}
+.hs-chip[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.hs-chip:disabled{opacity:.45;cursor:default}
+.hs-chip.hs-day{min-width:2.4em;padding:3px 6px;text-align:center}
+.hs-link{font:inherit;font-size:var(--cds-font-size-caption);background:none;border:none;color:var(--color-fg-muted);text-decoration:underline;cursor:pointer;padding:3px 4px}
+.hs-sep{width:1px;height:18px;background:var(--color-border-line);margin:0 4px}
+.hs-actions{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-sm)}
+.hs-btn{font:inherit;font-size:var(--cds-font-size-caption);border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);border-radius:var(--cds-radius);padding:6px 12px;cursor:pointer}
+.hs-btn.hs-primary{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.hs-msg{margin:0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.hs-msg.hs-bad{color:var(--color-bad)}
+.hs-hint{margin:0;color:var(--color-warn);font-size:var(--cds-font-size-caption)}
+.hs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:var(--cds-gap-lg)}
+.hs-chart{position:relative;min-height:270px}
+.hs-chart svg{display:block;overflow:visible}
+.hs-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--cds-font-size-caption);color:var(--cds-text-secondary);margin-bottom:6px}
+.hs-legend span{display:inline-flex;align-items:center;gap:6px}
+.hs-sw{width:16px;height:0;border-top:2.5px solid currentColor;display:inline-block}
+.hs-axis text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.hs-axis path,.hs-axis line{stroke:var(--cds-chart-axis)}
+.hs-empty{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:var(--cds-pad-lg) 0;margin:0}
+.hs-tip{position:absolute;top:28px;z-index:3;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);min-width:180px;max-width:260px}
+.hs-tip div{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.hs-tip .hs-tiph{font-weight:var(--cds-font-weight-medium);margin-bottom:4px}
+.hs-tip span:first-child{display:inline-flex;align-items:center;gap:6px;color:var(--cds-text-secondary)}
+.hs-scroll{overflow:auto;max-height:560px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.hs-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.hs-table th,.hs-table td{padding:6px 10px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.hs-table th:first-child,.hs-table td:first-child,.hs-table .hs-l{text-align:left}
+.hs-table thead th{position:sticky;top:0;background:var(--color-panel);font-weight:var(--cds-font-weight-medium);z-index:1;white-space:normal;vertical-align:bottom}
+.hs-neg{color:var(--color-bad)}
+.hs-defs{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.hs-defs summary{cursor:pointer;color:var(--color-fg)}
+.hs-defs dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:var(--cds-gap-sm) 0 0}
+.hs-defs dt{font-weight:var(--cds-font-weight-medium);color:var(--color-fg)}
+.hs-defs dd{margin:0}
+@media (max-width:520px){.hs-frow{grid-template-columns:1fr}.hs-flabel{padding-top:0}}
+@media print{.hs-filters .hs-actions{display:none}.hs-scroll{max-height:none;overflow:visible}}
+</style>
+
+<div class="hs" lang="vi">
+  <header id="tieu-de">
+    <h1 class="hs-title">Hệ số cân bằng dầu: điểm bơm trên giàn → УБН/FSO</h1>
+    <p class="hs-lead" data-read lang="vi">Kỳ đang xem <b data-draw="ky" data-source="ky" data-field="tu" data-row="0">—</b>, gồm <b data-draw="songay" data-source="ky" data-field="songay" data-row="0">—</b> ngày. <span data-draw="nhanxet"></span></p>
+    <p class="hs-sub">Số liệu cập nhật đến ngày <span data-draw="moinhat" data-source="ky" data-field="moinhat" data-row="0">—</span>. Chỉ tính đoạn giàn (ЦТП/RP/ЦТК) → УБН/FSO, không tính từ giếng.</p>
+  </header>
+
+  <section class="hs-card hs-filters" id="bo-loc" aria-label="Bộ lọc">
+    <div class="hs-frow">
+      <div class="hs-flabel">Lô</div>
+      <div class="hs-chips">
+        <button type="button" class="hs-chip" data-p="lo" data-v="CT" aria-pressed="false">09-3/12 (Cá Tầm)</button>
+        <button type="button" class="hs-chip" data-p="lo" data-v="NRDM" aria-pressed="false">09-3 (NRDM)</button>
+        <button type="button" class="hs-chip" data-p="lo" data-v="R091" aria-pressed="false">09-1 Rồng</button>
+        <button type="button" class="hs-chip" data-p="lo" data-v="RTOT" aria-pressed="false">TỔNG mỏ Rồng</button>
+        <span class="hs-sep"></span>
+        <button type="button" class="hs-chip" data-p="lo" data-v="KNT" aria-pressed="false">09-2/09 (KNT)</button>
+        <button type="button" class="hs-chip" data-p="lo" data-v="CNV" aria-pressed="false">CNV</button>
+        <button type="button" class="hs-chip" data-p="lo" data-v="BH091" aria-pressed="false">09-1 Bạch Hổ</button>
+        <button type="button" class="hs-chip" data-p="lo" data-v="BHTOT" aria-pressed="false">TỔNG mỏ Bạch Hổ</button>
+        <span class="hs-sep"></span>
+        <button type="button" class="hs-chip" data-p="lo" data-v="T091" aria-pressed="false">09-1 TỔNG (Rồng + BH)</button>
+        <button type="button" class="hs-link" data-p="lo" data-act="all">Chọn tất cả</button>
+        <button type="button" class="hs-link" data-p="lo" data-act="none">Bỏ chọn</button>
+      </div>
+    </div>
+    <div class="hs-frow">
+      <div class="hs-flabel">Thông số</div>
+      <div class="hs-chips">
+        <button type="button" class="hs-chip" data-p="metric" data-v="otk" aria-pressed="false">Q@откачка</button>
+        <button type="button" class="hs-chip" data-p="metric" data-v="ubn" aria-pressed="false">Q@УБН</button>
+        <button type="button" class="hs-chip" data-p="metric" data-v="inr" aria-pressed="false">ΔQинерт</button>
+        <button type="button" class="hs-chip" data-p="metric" data-v="abs" aria-pressed="false">ΔQабс</button>
+        <button type="button" class="hs-chip" data-p="metric" data-v="kimb" aria-pressed="false">Kimb</button>
+        <button type="button" class="hs-chip" data-p="metric" data-v="otn" aria-pressed="false">ΔQотн</button>
+        <button type="button" class="hs-link" data-p="metric" data-act="all">Chọn tất cả</button>
+        <button type="button" class="hs-link" data-p="metric" data-act="none">Bỏ chọn</button>
+      </div>
+    </div>
+    <div class="hs-frow">
+      <div class="hs-flabel">Năm</div>
+      <div class="hs-chips">
+        <button type="button" class="hs-chip" data-p="y" data-act="all" aria-pressed="true">Tất cả</button>
+        <span class="hs-chips-inline" data-draw="nam" data-source="heso" data-field="d"></span>
+      </div>
+    </div>
+    <div class="hs-frow">
+      <div class="hs-flabel">Tháng</div>
+      <div class="hs-chips">
+        <button type="button" class="hs-chip" data-p="m" data-act="all" aria-pressed="true">Tất cả</button>
+        <button type="button" class="hs-chip hs-day" data-p="m" data-v="1" aria-pressed="false">T1</button>
+        <button type="button" class="hs-chip hs-day" data-p="m" data-v="2" aria-pressed="false">T2</button>
+        <button type="button" class="hs-chip hs-day" data-p="m" data-v="3" aria-pressed="false">T3</button>
+        <button type="button" class="hs-chip hs-day" data-p="m" data-v="4" aria-pressed="false">T4</button>
+        <button type="button" class="hs-chip hs-day" data-p="m" data-v="5" aria-pressed="false">T5</button>
+        <button type="button" class="hs-chip hs-day" data-p="m" data-v="6" aria-pressed="false">T6</button>
+        <button type="button" class="hs-chip hs-day" data-p="m" data-v="7" aria-pressed="false">T7</button>
+        <button type="button" class="hs-chip hs-day" data-p="m" data-v="8" aria-pressed="false">T8</button>
+        <button type="button" class="hs-chip hs-day" data-p="m" data-v="9" aria-pressed="false">T9</button>
+        <button type="button" class="hs-chip hs-day" data-p="m" data-v="10" aria-pressed="false">T10</button>
+        <button type="button" class="hs-chip hs-day" data-p="m" data-v="11" aria-pressed="false">T11</button>
+        <button type="button" class="hs-chip hs-day" data-p="m" data-v="12" aria-pressed="false">T12</button>
+      </div>
+    </div>
+    <div class="hs-frow">
+      <div class="hs-flabel">Ngày trong tháng</div>
+      <div class="hs-chips">
+        <button type="button" class="hs-chip" data-p="dd" data-act="all" aria-pressed="true">Tất cả</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="1" aria-pressed="false">1</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="2" aria-pressed="false">2</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="3" aria-pressed="false">3</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="4" aria-pressed="false">4</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="5" aria-pressed="false">5</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="6" aria-pressed="false">6</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="7" aria-pressed="false">7</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="8" aria-pressed="false">8</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="9" aria-pressed="false">9</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="10" aria-pressed="false">10</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="11" aria-pressed="false">11</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="12" aria-pressed="false">12</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="13" aria-pressed="false">13</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="14" aria-pressed="false">14</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="15" aria-pressed="false">15</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="16" aria-pressed="false">16</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="17" aria-pressed="false">17</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="18" aria-pressed="false">18</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="19" aria-pressed="false">19</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="20" aria-pressed="false">20</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="21" aria-pressed="false">21</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="22" aria-pressed="false">22</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="23" aria-pressed="false">23</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="24" aria-pressed="false">24</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="25" aria-pressed="false">25</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="26" aria-pressed="false">26</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="27" aria-pressed="false">27</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="28" aria-pressed="false">28</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="29" aria-pressed="false">29</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="30" aria-pressed="false">30</button>
+        <button type="button" class="hs-chip hs-day" data-p="dd" data-v="31" aria-pressed="false">31</button>
+      </div>
+    </div>
+    <div class="hs-frow">
+      <div class="hs-flabel">Hiển thị</div>
+      <div class="hs-chips">
+        <span class="hs-flabel">Gộp theo</span>
+        <button type="button" class="hs-chip" data-p="g" data-v="day" aria-pressed="true">Ngày</button>
+        <button type="button" class="hs-chip" data-p="g" data-v="month" aria-pressed="false">Tháng</button>
+        <button type="button" class="hs-chip" data-p="g" data-v="year" aria-pressed="false">Năm</button>
+        <span class="hs-sep"></span>
+        <span class="hs-flabel">Giá trị gộp</span>
+        <button type="button" class="hs-chip" data-p="agg" data-v="avg" aria-pressed="true">Trung bình ngày</button>
+        <button type="button" class="hs-chip" data-p="agg" data-v="sum" aria-pressed="false">Tổng (tích lũy)</button>
+      </div>
+    </div>
+    <div class="hs-actions">
+      <button type="button" class="hs-btn" data-act="latest">Tháng gần nhất</button>
+      <button type="button" class="hs-btn" data-act="reset">Đặt lại bộ lọc</button>
+      <button type="button" class="hs-btn hs-primary" data-act="export">Xuất Excel (theo mẫu)</button>
+      <span class="hs-msg" data-source="input">Xuất 4 sheet như file mẫu: HƯỚNG DẪN, INPUT, TÍNH TOÁN, TỔNG HỢP – theo bộ lọc đang chọn.</span>
+      <p class="hs-msg" data-msg="busy" hidden>Đang tạo file…</p>
+      <p class="hs-msg" data-msg="ok" hidden>Đã tạo file Excel.</p>
+      <p class="hs-msg hs-bad" data-msg="wait" hidden>Số liệu đang tải, thử lại sau vài giây.</p>
+      <p class="hs-msg hs-bad" data-msg="empty" hidden>Chưa có gì để xuất: hãy chọn ít nhất một lô, một thông số, và kỳ có số liệu.</p>
+      <p class="hs-msg hs-bad" data-msg="na" hidden>Nơi đang mở trang không cho tải file; hãy mở trang trên trình duyệt máy tính.</p>
+      <p class="hs-msg" data-msg="declined" hidden>Đã huỷ lưu file.</p>
+      <p class="hs-msg hs-bad" data-msg="err" hidden>Không tạo được file, hãy thử lại.</p>
+    </div>
+    <p class="hs-hint" id="hint-lo" hidden>Chọn ít nhất một lô để xem số liệu.</p>
+    <p class="hs-hint" id="hint-m" hidden>Chọn ít nhất một thông số để xem biểu đồ và bảng.</p>
+  </section>
+
+  <section class="hs-card" id="tong-hop" data-embeddable>
+    <h2>Tổng hợp theo lô trong kỳ</h2>
+    <div class="hs-scroll">
+      <table class="hs-table" data-source="summary" data-row-key="lo">
+        <thead><tr>
+          <th data-field="ten">Lô</th>
+          <th data-field="n">Số ngày</th>
+          <th data-field="otk_avg" data-m="otk">Q@откачка<br>TB (т/сут)</th>
+          <th data-field="ubn_avg" data-m="ubn">Q@УБН<br>TB (т/сут)</th>
+          <th data-field="inr_avg" data-m="inr">ΔQинерт<br>TB (т/сут)</th>
+          <th data-field="inr_sum" data-m="inr">ΔQинерт<br>tích lũy (т)</th>
+          <th data-field="abs_avg" data-m="abs">ΔQабс<br>TB (т/сут)</th>
+          <th data-field="kimb_avg" data-m="kimb">Kimb<br>TB</th>
+          <th data-field="otn_avg" data-m="otn">ΔQотн<br>TB (т/сут)</th>
+          <th data-field="otn_sum" data-m="otn">ΔQотн<br>tích lũy (т)</th>
+        </tr></thead>
+        <tbody data-draw="tonghop"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="hs-grid" id="bieu-do" aria-label="Biểu đồ">
+    <div class="hs-card" id="bd-q" data-m="otk ubn" data-embeddable>
+      <h3>Q@откачка (dầu bơm đi từ giàn) và Q@УБН (dầu đến УБН/FSO) <span class="hs-unit">(<span data-draw="donvi">—</span>)</span></h3>
+      <div class="hs-chart dash-skeleton" data-draw="chart" data-metric="q" data-source="view"></div>
+    </div>
+    <div class="hs-card" id="bd-inr" data-m="inr" data-embeddable>
+      <h3>ΔQинерт – chênh lệch do độ trễ dòng chảy <span class="hs-unit">(<span data-draw="donvi">—</span>)</span></h3>
+      <div class="hs-chart dash-skeleton" data-draw="chart" data-metric="inr" data-source="view"></div>
+    </div>
+    <div class="hs-card" id="bd-abs" data-m="abs" data-embeddable>
+      <h3>ΔQабс = Q@УБН − Q@откачка <span class="hs-unit">(<span data-draw="donvi">—</span>)</span></h3>
+      <div class="hs-chart dash-skeleton" data-draw="chart" data-metric="abs" data-source="view"></div>
+    </div>
+    <div class="hs-card" id="bd-kimb" data-m="kimb" data-embeddable>
+      <h3>Kimb = Q@УБН / Q@откачка <span class="hs-unit">(đường tham chiếu = 1)</span></h3>
+      <div class="hs-chart dash-skeleton" data-draw="chart" data-metric="kimb" data-source="view"></div>
+    </div>
+    <div class="hs-card" id="bd-otn" data-m="otn" data-embeddable>
+      <h3>ΔQотн – lệch biến động ngày УБН so với điểm bơm <span class="hs-unit">(<span data-draw="donvi">—</span>)</span></h3>
+      <div class="hs-chart dash-skeleton" data-draw="chart" data-metric="otn" data-source="view"></div>
+    </div>
+  </section>
+
+  <section class="hs-card" id="chi-tiet">
+    <h2>Số liệu chi tiết theo kỳ (mới nhất ở trên)</h2>
+    <div class="hs-scroll">
+      <table class="hs-table" data-source="view" data-row-key="p,lo">
+        <thead><tr>
+          <th data-field="p">Kỳ</th>
+          <th data-field="ten" class="hs-l">Lô</th>
+          <th data-field="otk" data-m="otk">Q@откачка</th>
+          <th data-field="ubn" data-m="ubn">Q@УБН</th>
+          <th data-field="inr" data-m="inr">ΔQинерт</th>
+          <th data-field="abs" data-m="abs">ΔQабс</th>
+          <th data-field="kimb" data-m="kimb">Kimb</th>
+          <th data-field="otn" data-m="otn">ΔQотн</th>
+        </tr></thead>
+        <tbody data-draw="chitiet"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="hs-defs" id="dinh-nghia">
+    <summary>Định nghĩa 4 hệ số và cách gộp</summary>
+    <dl>
+      <dt>ΔQинерт</dt><dd>T × [Qн(t−1) × Qж(t)/Qж(t−1) − Qн(t)], T = thể tích ống / Qж tổng trên ống (phần của ngày). Ống chung nhiều lô được chia theo tỷ lệ Qн của lô.</dd>
+      <dt>ΔQабс</dt><dd>Q@УБН − Q@откачка.</dd>
+      <dt>Kimb</dt><dd>Q@УБН / Q@откачка; = 1 là cân bằng.</dd>
+      <dt>ΔQотн</dt><dd>[Q@УБН(t) − Q@УБН(t−1)] − [Q@откачка(t) − Q@откачка(t−1)] = ΔQабс hôm nay − ΔQабс hôm qua.</dd>
+      <dt>Gộp tháng/năm</dt><dd>“Trung bình ngày”: trung bình các ngày có số liệu (Kimb = trung bình Kimb ngày). “Tổng”: cộng dồn (Kimb = ΣQ@УБН / ΣQ@откачка).</dd>
+      <dt>Bộ lọc thời gian</dt><dd>Năm, tháng, ngày trong tháng lọc độc lập và kết hợp với nhau; “Tất cả” là không lọc.</dd>
+    </dl>
+  </details>
+  <p class="hs-foot">Nguồn: svodka.vsp (15.1 → 1.2 Откачка на УБН; 4.1 Поступление за 24 часа) và file He so can bang dau gian - FSO 09-1.xlsx. Q@УБН của 09-3/12, 09-3, KNT, CNV từ 03.09.2026 là ước tính.</p>
+</div>
+<script>
+// ---- Lớp tương thích: chạy mã của trang Claude (app.js, xlsx.js) như trang tĩnh độc lập ----
+(function () {
+  const DEF = {lo: ['R091', 'BH091', 'T091'], metric: ['otk', 'ubn', 'inr', 'abs', 'kimb', 'otn'], y: [], m: [], dd: [], g: 'day', agg: 'avg'};
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  let P = clone(DEF);
+  try { const h = decodeURIComponent(location.hash.slice(1)); if (h) P = Object.assign(clone(DEF), JSON.parse(h)); } catch (e) {}
+  const src = {heso: {status: 'loading', data: []}, input: {status: 'loading', data: []}};
+  const calcs = {}, draws = {}, onData = [];
+  let cache = {};
+  const PALETTE = ['#2a6fdb', '#e8590c', '#2f9e44', '#c2255c', '#7048e8', '#0c8599', '#b08800', '#5c7cfa', '#868e96'];
+  window.dash = {
+    colors: PALETTE,
+    params: () => P,
+    setParams(o) { Object.assign(P, o); save(); render(); },
+    resetParams() { P = clone(DEF); save(); render(); },
+    calc(id, def) { calcs[id] = def; },
+    loader() {},
+    setLink() {},
+    refresh() {},
+    onData(fn) { onData.push(fn); },
+    draw(name, fn) { draws[name] = fn; },
+    data(id) {
+      if (src[id]) return src[id];
+      const c = calcs[id]; if (!c) return {status: 'missing', data: []};
+      if (cache[id]) return cache[id];
+      const ins = c.inputs.map((i) => dash.data(i));
+      if (ins.some((x) => x.status !== 'ok')) return {status: ins.find((x) => x.status !== 'ok').status, data: null};
+      let res; try { res = {status: 'ok', data: c.fn(...ins.map((x) => x.data))}; } catch (e) { console.error(e); res = {status: 'error', data: null, message: String(e)}; }
+      return (cache[id] = res);
+    },
+  };
+  window.claude = {use: async (name) => name === 'downloads' ? {
+    save: async ({filename, data}) => {
+      const blob = data instanceof Blob ? data : new Blob([data]);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+      document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      return {status: 'saved'};
+    }} : null};
+  function save() { try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(P))); } catch (e) {} }
+  function render() {
+    cache = {};
+    onData.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+    Object.entries(draws).forEach(([name, fn]) => {
+      document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => {
+        if (el.closest('[hidden]')) return;
+        try { fn(el); } catch (e) { console.error(name, e); }
+      });
+    });
+  }
+  window.__hsRender = render;
+  let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(render, 120); }).observe(document.querySelector('.hs'));
+  Promise.all(['heso', 'input'].map((id) => fetch('data/' + id + '.json', {cache: 'no-cache'})
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => { src[id] = {status: 'ok', data: d}; })
+    .catch((e) => { src[id] = {status: 'error', data: [], message: String(e)}; })))
+    .then(render);
+})();
+</script>
+<script src="app.js"></script>
+<script src="xlsx.js"></script>
+<script>window.__hsRender && window.__hsRender();</script>
+</body>
+</html>
