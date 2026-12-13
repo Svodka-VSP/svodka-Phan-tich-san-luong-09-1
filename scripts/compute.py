@@ -70,15 +70,24 @@ def compute(rows):
             'BH091': (g('R') + g('S'), g('V') - g('T') - g('U')),
             'BHTOT': (g('O') + g('P') + g('Q') + g('R') + g('S'), g('V')),
         }
-        pu['T091'] = (pu['R091'][0] + pu['BH091'][0], pu['R091'][1] + pu['BH091'][1])
+        # Thiếu số nhận vào tàu (I hoặc V) -> Q@УБН của các lô tính theo phần dư để trống
+        if r.get('I') is None:
+            for lo in ('R091', 'RTOT'):
+                pu[lo] = (pu[lo][0], None)
+        if r.get('V') is None:
+            for lo in ('BH091', 'BHTOT'):
+                pu[lo] = (pu[lo][0], None)
+        u_t = None if pu['R091'][1] is None or pu['BH091'][1] is None else pu['R091'][1] + pu['BH091'][1]
+        pu['T091'] = (pu['R091'][0] + pu['BH091'][0], u_t)
         for lo, (p, u) in pu.items():
             otn = None
-            if prev_pu:
+            if prev_pu and u is not None and prev_pu[lo][1] is not None:
                 p0, u0 = prev_pu[lo]
                 otn = (u - u0) - (p - p0)
             rd = lambda v, k: None if v is None else round(v, k)
             out.append({'d': r['d'], 'lo': lo, 'otk': rd(p, 3), 'ubn': rd(u, 3), 'inr': rd(inr[lo], 3),
-                        'abs': rd(u - p, 3), 'kimb': None if p == 0 else round(u / p, 4), 'otn': rd(otn, 3)})
+                        'abs': None if u is None else rd(u - p, 3),
+                        'kimb': None if p == 0 or u is None else round(u / p, 4), 'otn': rd(otn, 3)})
         prev_l, prev_pu = L, pu
     return out
 

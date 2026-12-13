@@ -281,12 +281,12 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg)}
       <dt>Bộ lọc thời gian</dt><dd>Năm, tháng, ngày trong tháng lọc độc lập và kết hợp với nhau; “Tất cả” là không lọc.</dd>
     </dl>
   </details>
-  <p class="hs-foot">Nguồn: svodka.vsp (15.1 → 1.2 Откачка на УБН; 4.1 Поступление за 24 часа) và file He so can bang dau gian - FSO 09-1.xlsx. Q@УБН của 09-3/12, 09-3, KNT, CNV từ 03.09.2026 là ước tính.</p>
+  <p class="hs-foot">Nguồn: svodka.vsp (15.1 → 1.2 Откачка на УБН; 4.1 Поступление за 24 часа) và file He so can bang dau gian - FSO 09-1.xlsx. Số liệu từ 01.04.2020. Q@УБН của 09-3/12, 09-3, KNT, CNV là ước tính (trừ 01.01–02.09.2026 lấy từ file Excel); tàu nhận dầu Rồng/Bạch Hổ (ChiLinh, VSP-01, VSP-02) xác định theo từng ngày từ hướng bơm 15.1.</p>
 </div>
 <script>
 // ---- Lớp tương thích: chạy mã của trang Claude (app.js, xlsx.js) như trang tĩnh độc lập ----
 (function () {
-  const DEF = {lo: ['R091', 'BH091', 'T091'], metric: ['otk', 'ubn', 'inr', 'abs', 'kimb', 'otn'], y: [], m: [], dd: [], g: 'day', agg: 'avg'};
+  const DEF = {lo: ['R091', 'BH091', 'T091'], metric: ['otk', 'ubn', 'inr', 'abs', 'kimb', 'otn'], y: [new Date().getFullYear()], m: [], dd: [], g: 'day', agg: 'avg'};
   const clone = (o) => JSON.parse(JSON.stringify(o));
   let P = clone(DEF);
   try { const h = decodeURIComponent(location.hash.slice(1)); if (h) P = Object.assign(clone(DEF), JSON.parse(h)); } catch (e) {}
