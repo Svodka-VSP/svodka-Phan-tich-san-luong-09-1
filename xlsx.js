@@ -168,7 +168,7 @@
     ip.set(1, 0, 'THÔNG SỐ ĐẦU VÀO – ĐIỂM BƠM TỪ GIÀN (ЦТП/RP) → TÀU CHỨA (УБН/FSO)', S.title);
     ip.set(2, 0, 'Chữ xanh = số nhập tay. Ô trống = không bơm (tính như 0). Chỉ gồm các ngày khớp bộ lọc năm/tháng/ngày khi xuất.', S.note);
     ip.set(3, 0, 'THAM SỐ CỐ ĐỊNH – thể tích đường ống (dùng tính thời gian trễ T)', S.bold);
-    VONG.forEach(([a, v, s], i) => { ip.set(4 + i, 0, a); ip.set(4 + i, 3, v, S.bblue); ip.set(4 + i, 4, 'm³'); ip.set(4 + i, 5, 'Nguồn: ' + s, S.note); ip.merge(4 + i, 0, 4 + i, 2); });
+    VONG.forEach(([a, v, s], i) => { ip.set(4 + i, 0, a); ip.set(4 + i, 3, v, S.bblue); ip.set(4 + i, 4, 'm³'); ip.merge(4 + i, 0, 4 + i, 2); });
     ip.set(9, 0, 'Ngày', S.head); ip.set(10, 0, 'Дата', S.sub); ip.set(11, 0, null, S.sub);
     let gs = 1;
     INCOLS.forEach((c, i) => {
