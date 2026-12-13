@@ -48,3 +48,10 @@ tàu nhận dầu Rồng / Bạch Hổ (ChiLinh, VSP-01, VSP-02) xác định th
 ngày một tàu nhận cả hai mỏ, hoặc svodka để trống số bơm tuyến chính 09-1, thì Q@УБН để trống.
 Q@УБН của 09-3/12, 09-3, KNT, CNV là ước tính theo hệ số trong `scripts/add_days.py`.
 Số nhập sai rõ ràng trên svodka (> 3 lần trung vị ±15 ngày của cùng cột) bị bỏ, cân bằng phía đó để trống.
+
+## Cập nhật hằng ngày (tác vụ tự động, sau 19h giờ Việt Nam)
+
+1. Trên Chrome (máy vào được svodka.vsp), mở một trang tĩnh cùng miền (vd. http://svodka.vsp/favicon.ico),
+   dán `scripts/svodka_fetch.js`, gọi `svodkaFetch('dd/mm/yyyy', 'dd/mm/yyyy')` từ ngày cuối đang có đến hôm nay.
+2. Đọc `window.__svodkaText` theo từng đoạn, lưu thành raw.json.
+3. `python scripts/update_from_raw.py raw.json` – thêm ngày mới, ghi đè ngày trước nếu svodka đã sửa, tính lại hệ số.
